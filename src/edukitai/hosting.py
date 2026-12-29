@@ -1,15 +1,21 @@
-"""Serve immutable review snapshots and export only the approved revision."""
+"""Audit, preview, iterate on, approve, export, and optionally publish course sites."""
 
 import hashlib
 import json
+import shutil
 import tempfile
+from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .audit import audit_site, checklist_summary, count_checkboxes, format_report
 from .workflow import course, safe, write
 
-PUBLIC = ".html .css .js .mjs .png .jpg .jpeg .webp .avif .gif .svg .ico .woff .woff2 .mp4 .webm .mp3 .vtt .webmanifest".split()
+PUBLIC = (
+    ".html .css .js .mjs .json .png .jpg .jpeg .webp .avif .gif .svg .ico "
+    ".woff .woff2 .mp4 .webm .mp3 .vtt .webmanifest"
+).split()
 
 
 def snapshot(source, target):
@@ -48,17 +54,59 @@ def snapshot(source, target):
     return digest.hexdigest()
 
 
+def _upsert_review(history, revision, **updates):
+    if history and history[-1].get("revision") == revision:
+        entry = history[-1]
+    else:
+        entry = {
+            "revision": revision,
+            "approved": False,
+            "audited": False,
+            "mode": "local",
+            "url": None,
+            "feedback": [],
+        }
+        history.append(entry)
+    for key, value in updates.items():
+        if value is not None:
+            entry[key] = value
+    return entry
+
+
 def register(commands):
-    preview = commands.add_parser("preview")
+    preview = commands.add_parser(
+        "preview", help="Serve the current course site locally for inspection and QA"
+    )
     preview.add_argument("--port", type=int, default=8000)
     preview.add_argument(
         "--host", choices=["127.0.0.1", "0.0.0.0"], default="127.0.0.1"
     )
-    commands.add_parser("revision")
-    commands.add_parser("onboarding")
-    commands.add_parser("approve").add_argument("revision")
-    commands.add_parser("export")
-    publish = commands.add_parser("publish")
+    audit = commands.add_parser(
+        "audit",
+        help="Run deterministic quality, link, accessibility, and syntax checks",
+    )
+    audit.add_argument("--json", action="store_true", dest="as_json")
+    audit.add_argument(
+        "--strict", action="store_true", help="Fail on warnings as well as errors"
+    )
+    feedback = commands.add_parser(
+        "feedback", help="Log learner feedback for the current website iteration"
+    )
+    feedback.add_argument("message")
+    commands.add_parser("revision", help="Print the SHA-256 digest of the current site")
+    onboarding = commands.add_parser(
+        "onboarding", help="Show website review and learning readiness status"
+    )
+    onboarding.add_argument("--json", action="store_true", dest="as_json")
+    commands.add_parser(
+        "approve", help="Accept the audited or previewed site revision"
+    ).add_argument("revision")
+    commands.add_parser(
+        "export", help="Export the approved site snapshot to a clean directory"
+    )
+    publish = commands.add_parser(
+        "publish", help="Optionally deploy the site snapshot to GitHub Pages"
+    )
     publish.add_argument("--pages", required=True)
     publish.add_argument("--revision", required=True)
 
@@ -67,21 +115,87 @@ def run(args):
     name, folder = course()
     state = safe(folder / "reviews.json")
     source = safe(Path("site") / name)
-    history = json.loads(state.read_text()) if state.exists() else []
+    history = json.loads(state.read_text(encoding="utf8")) if state.exists() else []
+    last = history[-1] if history else {}
+
+    if args.command == "onboarding":
+        tasks_info = count_checkboxes(folder / "tasks.md")
+        checklist_info = checklist_summary(folder)
+        if (
+            not safe(source / "index.html").is_file()
+            or not (source / "index.html").stat().st_size
+        ):
+            payload = {
+                "status": "not_built",
+                "course": name,
+                "site": str(source),
+                "revision": None,
+                "approved": False,
+                "audited": False,
+                "url": None,
+                "iterations": len(history),
+                "tasks": tasks_info,
+                "checklist": checklist_info,
+            }
+            if args.as_json:
+                print(json.dumps(payload, indent=2))
+            else:
+                print(f"Site not built yet ({source}/index.html missing)")
+            return
+
     with tempfile.TemporaryDirectory() as temp:
         target = Path(temp)
         revision = snapshot(source, target)
-        last = history[-1] if history else {}
+
         if args.command == "revision":
             print(revision)
             return
+
+        if args.command == "audit":
+            report = audit_site(name, source, target, revision, folder)
+            passed = report["ok"] and (not args.strict or not report["warnings"])
+            report["passed"] = passed
+            if passed:
+                _upsert_review(history, revision, audited=True)
+                write(state, json.dumps(history, indent=2) + "\n", True)
+            if args.as_json:
+                print(json.dumps(report, indent=2))
+            else:
+                print(format_report(report))
+            if not passed:
+                raise SystemExit(1)
+            return
+
+        if args.command == "feedback":
+            message = args.message.strip()
+            if not message:
+                raise ValueError("Provide a non-empty feedback message")
+            entry = _upsert_review(history, revision, approved=False)
+            items = entry.setdefault("feedback", [])
+            items.append(
+                {
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "message": message,
+                }
+            )
+            write(state, json.dumps(history, indent=2) + "\n", True)
+            print(
+                f"Recorded feedback #{len(items)} for {revision[:12]} "
+                f"(iteration {len(history)}). Update design.md, append tasks, rebuild, and run edukitai audit."
+            )
+            return
+
         if args.command == "publish":
             from .pages import deploy
 
             if revision != args.revision:
                 raise ValueError("Publication revision mismatch")
             published = safe(folder / "published.json")
-            previous = json.loads(published.read_text()) if published.exists() else {}
+            previous = (
+                json.loads(published.read_text(encoding="utf8"))
+                if published.exists()
+                else {}
+            )
             if previous.get("repo", args.pages).lower() != args.pages.lower():
                 raise ValueError(
                     "Use the existing course repository " + previous["repo"]
@@ -89,45 +203,87 @@ def run(args):
             url = deploy(args.pages, target, revision, folder)
             if not url:
                 raise ValueError("Anonymous access unverified")
-            if last.get("revision") != revision or last.get("url") != url:
-                history.append(dict(revision=revision, url=url, approved=False))
-                write(state, json.dumps(history, indent=2), True)
+            _upsert_review(history, revision, url=url, mode="pages")
+            write(state, json.dumps(history, indent=2) + "\n", True)
             print(
                 "Open",
                 url,
-                "and request changes or accept this public design with edukitai approve",
+                "and request changes or accept this design with edukitai approve",
                 revision,
             )
             return
+
         if args.command == "preview":
+            _upsert_review(history, revision, mode="preview")
+            write(state, json.dumps(history, indent=2) + "\n", True)
             with ThreadingHTTPServer(
                 (args.host, args.port),
                 partial(SimpleHTTPRequestHandler, directory=str(target)),
             ) as server:
                 print(
-                    f"Local QA {revision} on port {server.server_port}. Publish before learner review.",
+                    f"Local preview {revision} on port {server.server_port}. "
+                    f"Open http://{args.host}:{server.server_port}/ to inspect and iterate, "
+                    f"or approve with edukitai approve {revision}",
                     flush=True,
                 )
                 server.serve_forever()
-        elif revision != last.get("revision") or not last.get("url"):
-            raise ValueError("Publish the current draft for anonymous review first")
-        elif args.command == "approve":
+            return
+
+        if args.command == "onboarding":
+            tasks_info = count_checkboxes(folder / "tasks.md")
+            checklist_info = checklist_summary(folder)
+            matched = revision == last.get("revision")
+            approved = bool(matched and last.get("approved"))
+            audited = bool(matched and last.get("audited"))
+            url = last.get("url") if matched else None
+            if approved:
+                status = "ready"
+                label = "Ready for learning"
+            elif matched:
+                status = "awaiting_feedback"
+                label = "Awaiting design feedback"
+            else:
+                status = "needs_audit"
+                label = "Needs audit and review"
+            payload = {
+                "status": status,
+                "course": name,
+                "site": str(source),
+                "revision": revision,
+                "approved": approved,
+                "audited": audited,
+                "url": url,
+                "iterations": len(history),
+                "feedback_count": sum(
+                    len(item.get("feedback", [])) for item in history
+                ),
+                "tasks": tasks_info,
+                "checklist": checklist_info,
+            }
+            if args.as_json:
+                print(json.dumps(payload, indent=2))
+            else:
+                parts = [label, url, revision]
+                print(" ".join(p for p in parts if p))
+            return
+
+        if revision != last.get("revision"):
+            raise ValueError(
+                "Run edukitai audit or edukitai preview on the current revision first"
+            )
+
+        if args.command == "approve":
             if revision != args.revision:
                 raise ValueError("Revision mismatch")
             last["approved"] = True
-            write(state, json.dumps(history, indent=2), True)
-            print("Design accepted.", last["url"], "Start with $edukitai learn")
-        elif args.command == "onboarding":
+            write(state, json.dumps(history, indent=2) + "\n", True)
+            extra = f" {last['url']}" if last.get("url") else ""
             print(
-                "Ready for learning"
-                if last.get("approved")
-                else "Awaiting design feedback",
-                last["url"],
-                revision,
+                f"Design accepted.{extra} Start with $edukitai learn (or publish anytime with $edukitai publish)."
             )
-        elif last.get("approved"):
-            import shutil
+            return
 
+        if last.get("approved"):
             dest = Path(tempfile.mkdtemp(prefix="edukitai-public-"))
             shutil.copytree(target, dest, dirs_exist_ok=True)
             print(dest)

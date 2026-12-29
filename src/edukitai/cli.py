@@ -9,7 +9,10 @@ from pathlib import Path
 from . import hosting, workflow
 
 SKILL = Path(__file__).with_name("skill")
-COMMANDS = "init goal clarify roadmap design build publish learn practice assess progress".split()
+COMMANDS = (
+    "init goal clarify roadmap design tasks build checklist review "
+    "publish learn practice assess progress"
+).split()
 PRIVATE = Path(".edukitai/private")
 DEST = Path(".agents/skills/edukitai")
 
@@ -20,7 +23,7 @@ def workspace_files():
         name = Path("commands") / f"{cmd}.md"
         yield DEST / name, (SKILL / name).read_text(encoding="utf8")
     package = SKILL.parent
-    for path in (package / "templates").glob("*.md"):
+    for path in sorted((package / "templates").glob("*.md")):
         yield workflow.BASE / "templates" / path.name, path.read_text(encoding="utf8")
     yield (
         workflow.BASE / "scripts/workflow.py",
@@ -117,6 +120,8 @@ def main():
             initialize(root, True)
         elif args.command in (
             "preview",
+            "audit",
+            "feedback",
             "approve",
             "export",
             "publish",

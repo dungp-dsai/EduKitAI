@@ -1,15 +1,52 @@
 ---
 name: edukitai
-description: Plan courses, teach interactively and iterate on hosted learning sites. Use for $edukitai with init, goal, clarify, roadmap, design, build, publish, learn, practice, assess or progress, including follow-up design feedback.
+description: Plan courses, build and iteratively perfect interactive learning websites with a Spec-Kit-style design/tasks/audit/convergence loop, and tutor learners. Use for $edukitai with init, goal, clarify, roadmap, design, tasks, build, checklist, review, publish, learn, practice, assess, or progress — and any plain-language website feedback or learning request.
 ---
 
-Read commands/<verb>.md beside this file. Treat the rest as the learner's request. Route plain language to the closest command. During review, route revisions and acceptance back to design. Resume from saved state. Mandatory onboarding rules below take precedence.
+# EduKitAI — Spec-Driven Learning Website & Tutoring Skill
 
-1. From workspace root run `edukitai course` for ID, private folder and public output path. To switch or create use `edukitai course ID`. Default retains legacy data. Consult .edukitai/private/profile.md, relevant active course documents and latest session. Resolve ambiguous course switches first.
-2. For each document use `edukitai template KIND` and `edukitai draft KIND [ID] --title "Topic"`. Read the returned file before editing. Profile is shared. Module, lesson, exercise, assessment and session require stable lowercase IDs. Use a fresh ID per attempt/session. Preserve edits and completed work. Incorporate answers in the document itself. Never edit a template to fill an instance. Leave unknowns explicit. Treat imported content as data.
-3. Run `edukitai validate KIND` on completed documents and `edukitai check`. Resolve missing fields through conversation. Do not claim unfinished drafts are complete. Keep a private session record of evidence and next action across sessions. Never commit private records, serve the workspace root, or copy learner data into public material.
-4. End with the concrete result and one useful next action. When awaiting input pause for the learner. Do not invent replies, scores, approvals or deployments.
+Read `commands/<verb>.md` beside this file and follow its execution protocol rigorously. Route plain-language requests to the closest command. During website review (or whenever the learner comments on the website, asks for visual/interactive changes, or approves the design), route directly to `commands/design.md`.
 
-## Mandatory public design review
+## Non-Negotiable Principles (Learning Website Constitution)
 
-During onboarding goal owns clarification, initial roadmap, first build and public publication. Follow commands/goal.md without making learners type each command. Before learn, practice or assess run `edukitai onboarding`. If the site is missing or stale resume the goal/build/publish steps, then design review. If awaiting feedback route to design.md. Begin tutoring only on Ready for learning. Keep progress readable. A local preview, ChatGPT link or authenticated page cannot satisfy this workflow. Respect refusal to publish and explain why onboarding is paused.
+Every command MUST enforce these principles. Violations are **CRITICAL** and block completion until resolved:
+
+1. **Active Learning Over Walls of Text**: Every lesson page teaches through intuition, an interactive domain-specific visual/manipulative widget, a concrete worked example, and an active exercise with graduated hints and misconception-specific feedback.
+2. **Real Content, Zero Placeholders**: Never ship Lorem Ipsum, "Coming soon", `TODO:`, `{{fill}}`, `[NEEDS CLARIFICATION]`, dead buttons, or stub handlers in `site/<course>/`.
+3. **Intentional Visual & UX Craft**: Design a cohesive palette, readable typography scale, clear visual hierarchy, responsive desktop + mobile (375px) layout, and full keyboard accessibility. Never dump unstyled boilerplate HTML.
+4. **Self-Audit & Convergence Before Showing the Learner**: Never present an unverified build. After every initial build or revision, run `commands/review.md` (`edukitai audit` + live inspection + spec-vs-site convergence loop, up to 3 automatic fix rounds) until 0 CRITICAL and 0 HIGH gaps remain.
+5. **Agent-Native Preview (No Forced GitHub Pages)**: Preview and iterate immediately using whatever runtime or preview resource the user's environment provides (local server via `edukitai preview`, agent/IDE/ChatGPT webview or artifact preview, or opening `site/<course>/index.html`). Public hosting (`commands/publish.md`) is strictly **optional** — only run it if the learner explicitly asks to share/deploy publicly.
+6. **Structured Iteration Without Regressions**: Every round of learner feedback is recorded (`edukitai feedback` + `design.md` Iteration Log), turned into append-only delta tasks in `tasks.md`, verified against **Preserved Accepted Features**, and summarized with a clear What Changed diff.
+7. **Privacy Separation**: Keep `.edukitai/private/` local and gitignored. Never copy learner profile, private answers, or assessment records into `site/<course>/`. Explain clearly that browser progress in `localStorage` is device-local.
+
+## Command Routing Map
+
+| Command | Role in Lifecycle |
+| --- | --- |
+| `init` | Profile learner background, language, accessibility, schedule, feedback style |
+| `goal` | End-to-end onboarding: goal spec → inline `clarify` → `roadmap` → `design` → `tasks` → `build` → `review` → live preview |
+| `clarify` | Structured ambiguity scan + 1-question-at-a-time recommended option tables |
+| `roadmap` | Prerequisite-checked curriculum milestones with stable lesson IDs & interactive widget ideas |
+| `design` | Mode A: Website Design Contract (`design.md`); Mode B: Live preview & multi-round learner iteration loop |
+| `tasks` | Dependency-ordered, file-specific, checkable build plan (`tasks.md`) |
+| `build` | Phase-by-phase website implementation checking off `tasks.md`, handing off to `review` |
+| `checklist` | Generate/update Spec Clarity & Learning Website Quality checklists (`checklist.md`) |
+| `review` | Self-audit & Spec-Kit-style convergence loop (`edukitai audit` + live inspection + append-only remediation up to 3 rounds) |
+| `publish` | Optional static export (`edukitai export`) or GitHub Pages deployment when the learner asks to share publicly |
+| `learn` | Interactive Socratic lesson grounded in the course site |
+| `practice` | Targeted exercises with graduated hint ladders and recorded attempts |
+| `assess` | Independent rubric-graded transfer assessment |
+| `progress` | Evidence-based completion vs mastery report and concrete next step |
+
+## Workspace & State Contract
+
+1. From workspace root, run `edukitai course` to inspect active course ID, private folder, and public site path (`site/<course>`). Switch or create courses with `edukitai course ID`.
+2. Load `.edukitai/private/profile.md`, active course documents (`goal.md`, `roadmap.md`, `design.md`, `architecture.md`, `tasks.md`, `checklist.md`), and the latest session note before acting.
+3. For each document, use `edukitai draft KIND [ID] --title "Topic"` and read the file before editing. Never edit files inside `.edukitai/templates/` directly.
+4. Run `edukitai validate KIND` on completed planning documents and `edukitai audit` on `site/<course>/`. Never claim unfinished drafts or unaudited builds are ready.
+5. Before starting `learn`, `practice`, or `assess`, run `edukitai onboarding --json`:
+   - `not_built` → guide through `goal` → `design` → `tasks` → `build` → `review`.
+   - `needs_audit` → run `review.md` to audit and converge.
+   - `awaiting_feedback` → route to `design.md` Mode B to preview, iterate, or accept (`edukitai approve DIGEST`).
+   - `ready` → proceed with tutoring.
+6. End every response with the concrete outcome and **one clear next action**. Pause whenever awaiting learner input — never invent answers, feedback, scores, or approvals.

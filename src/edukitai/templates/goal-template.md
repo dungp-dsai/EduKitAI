@@ -1,29 +1,82 @@
 # Goal — {{title}}
 
-## Motivation
+<!--
+  SPECIFICATION CONTRACT:
+  Focus on WHAT the learner wants to master, HOW a session should feel,
+  and WHAT makes the learning website genuinely useful for them.
+  - Use concrete, testable criteria (not vague words like "engaging" or "nice").
+  - Mark unresolved high-impact choices with [NEEDS CLARIFICATION: question]
+    during drafting, then resolve every marker via clarify.md before validation.
+-->
+
+## Motivation and learner context
+
+<!-- Why the learner cares, current background, and target use case. -->
 
 {{fill}}
 
-## Observable outcomes
+## Observable learning outcomes
+
+<!--
+  List measurable outcomes with stable IDs (LO-001, LO-002, ...).
+  Example:
+  - LO-001: Compute and interpret the derivative of a polynomial at a point using a tangent-line graph.
+-->
 
 {{fill}}
 
-## Constraints
+## Constraints and prerequisites
+
+<!-- Schedule, session length, device (desktop/mobile), accessibility, and prerequisite gaps. -->
 
 {{fill}}
 
 ## Success criteria
 
+<!--
+  Technology-agnostic, verifiable mastery criteria (SC-001, SC-002, ...).
+  Example:
+  - SC-001: Learner solves 3 unseen transfer problems independently with zero hints.
+-->
+
 {{fill}}
 
 ## Expected learning flow and feedback
+
+<!--
+  Step-by-step feel of a typical session from opening the site to finishing a lesson:
+  - How intuition is introduced (visual sandbox, worked example, guided project, Socratic quiz)
+  - How hints escalate (concept nudge -> worked step -> partial scaffold)
+  - How mistakes are diagnosed and explained
+-->
 
 {{fill}}
 
 ## First website interaction and acceptance criteria
 
+<!--
+  Describe the exact first 60-second experience on the site and concrete acceptance checks:
+  - Given [starting state], When [learner action], Then [visible response & learning takeaway].
+-->
+
 {{fill}}
 
-## Public hosting destination and disclosure scope
+## Preview and optional sharing preference
+
+<!--
+  Default: preview and iterate locally or via the user's agent/IDE/ChatGPT preview resource.
+  Public hosting (e.g. GitHub Pages or static export) is strictly optional — only if requested.
+  Record scope of any content that may ever be shared publicly (never private learner records).
+-->
+
+{{fill}}
+
+## Clarifications
+
+<!--
+  Appended incrementally by clarify.md:
+  ### Session YYYY-MM-DD
+  - Q: <question> -> A: <decision>
+-->
 
 {{fill}}
