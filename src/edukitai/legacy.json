@@ -1,7 +1,8 @@
 {
   "SKILL.md": [
     "8a80731b4188ccf8aea127f5c14176e2e503aa650b2c874f1270bf10cfd467db",
-    "a56bbe0f3fa3a6ea53adfaa55077705ae001ef6923ec068e97615cde23c21fd1"
+    "a56bbe0f3fa3a6ea53adfaa55077705ae001ef6923ec068e97615cde23c21fd1",
+    "d91f55b9f68c0f7752db2dbf25488648574fc14dd956607f41f62efb7d3958b6"
   ],
   "commands/assess.md": [
     "f7f075a89d6a4ade6bc914f6fde1eaf5d8ca42b7a09d95624bfe082fb7058756",
@@ -9,7 +10,8 @@
   ],
   "commands/build.md": [
     "7231d6963cb34dd937157f9f044a2f9f45e1c988367ff054d64e065687862bc7",
-    "58be6c418292ff554489db203c250e7b4e856906c896185242f8972f80e9c00e"
+    "58be6c418292ff554489db203c250e7b4e856906c896185242f8972f80e9c00e",
+    "a89b58af44314280c66a25b14b4ec80706aa92050d5558776bb3aa7d558d26ca"
   ],
   "commands/clarify.md": [
     "038f2ab2c209a6fe38c727c8d78492c9066bc4ec4e88279cd44cc9f8f61703d9",
@@ -17,11 +19,13 @@
   ],
   "commands/design.md": [
     "027b8136e7971fa2c866c8f5e8f789f8a8005aaedc0d1e111a6f37a4ce885a67",
-    "a3a4c0adafafaba9a64e81bb3eccd59fb75c7a5f6c76acce357b6c694fff2c2b"
+    "a3a4c0adafafaba9a64e81bb3eccd59fb75c7a5f6c76acce357b6c694fff2c2b",
+    "3d4c11f89ca97f5bf66515c742ef55eba032eff9aa24c090de11cacc03d884dd"
   ],
   "commands/goal.md": [
     "d594c5a9a77fb85f5c37441286f9e777e07ba9dc4b457d842a958b1f8607a0ff",
-    "abf0d6f2d557da0ffc0e4cf55133cfec7a5121a3713ca6dbeb92494af5806164"
+    "abf0d6f2d557da0ffc0e4cf55133cfec7a5121a3713ca6dbeb92494af5806164",
+    "82b28a32d321939b20428958aae3483a7244b23ef8e2c1c7a363fb8b7a741437"
   ],
   "commands/init.md": [
     "1cbc1448feb149b288761b2d90f285831932c89a2b8e32cea761704f2a0b1111",
@@ -41,14 +45,50 @@
   ],
   "commands/publish.md": [
     "b235e069f7027503e5adf03cb6e08682253af1c579f2a1fe5e7cfaea75efd059",
-    "1cf29fa70c77895d14e395cec14cdb67c41930d1ed09d906d1fa440935b331d9"
+    "1cf29fa70c77895d14e395cec14cdb67c41930d1ed09d906d1fa440935b331d9",
+    "ba9d4384bb5014a170feb69b1a639d704035c81ddc0f4af999181494959938e4"
   ],
   "commands/roadmap.md": [
     "f77d163e0de83f572e64f3704a5466eb6d1d2913dca0dc4f979c33429a8dc789",
-    "32307a86b67791857df55c0b51eac0e067072a282effcfee2652f60f3a3f24bf"
+    "32307a86b67791857df55c0b51eac0e067072a282effcfee2652f60f3a3f24bf",
+    "82ba553a5cc52a49449eae5ad8cbd76d1dc6773e2073242ab439320dfdb07a22"
   ],
   "templates/goal-template.md": [
     null,
-    "b5743eb986e74213a170ff93f84bd18d879d75b0a7660219466db8590fca207a"
+    "b5743eb986e74213a170ff93f84bd18d879d75b0a7660219466db8590fca207a",
+    "0359d497dec8f12ebc75b4e814f0f2c012d1cee96e77d9446ee23f727de119bf"
+  ],
+  "templates/architecture-template.md": [
+    "2a1fbab1048f720cce2091dfe8bee97c649641a27228cce89f67f355ba0133f4"
+  ],
+  "templates/assessment-template.md": [
+    "47db9d424a543ca72ce411d1b591373eca3a1494953e322727382529c9de1be3"
+  ],
+  "templates/deployment-template.md": [
+    "f3e05a70a6bb5c42b501aa9744e3f098bd2640019525b46696d7f050dbee728f"
+  ],
+  "templates/design-template.md": [
+    "4eccec7c6cb7179cfae7ac80f9e0d8109a5a72a259b5c6ad3760700310bd28b0"
+  ],
+  "templates/exercise-template.md": [
+    "aca8750877cf22e277dc19c1975dc580ba5634b7c29845d1dc7f7a9deea57926"
+  ],
+  "templates/lesson-template.md": [
+    "5bc07b64ce2444cd04bb04fd3103231b72dee4f03dd7b70e1aac03d5d782ff70"
+  ],
+  "templates/module-template.md": [
+    "14f36f72b083d88513d7a6be6c4ca1dbf8b7036554bd9ddfd1b762de8278c388"
+  ],
+  "templates/profile-template.md": [
+    "fcc0ecb3b428cce04ed8f66e2bd2abe1f0e7f8affe8fa508dcd9f3d7d6f632a9"
+  ],
+  "templates/progress-template.md": [
+    "b72965b173ec7a939627c12381a34bba982d8cb3bcde08e97f7ea82a9f6e834a"
+  ],
+  "templates/roadmap-template.md": [
+    "a57b2bf87325389a7262ed70ebb6f43bb0aa6a57ae93278e96e6b59ca05bb907"
+  ],
+  "templates/session-template.md": [
+    "9dc0baf324ce4777d941566d16918b7563d412d113e7f6f6c91edb38492925d2"
   ]
 }

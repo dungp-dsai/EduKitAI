@@ -85,7 +85,7 @@ def run(args):
         kind = slug(args.kind)
         if (
             kind
-            not in "profile goal roadmap design architecture progress deployment".split()
+            not in "profile goal roadmap design architecture tasks checklist progress deployment".split()
             and not args.id
         ):
             raise ValueError("Supply a stable document ID")
@@ -109,11 +109,13 @@ def run(args):
             raise ValueError("No matching documents")
         for path in docs:
             text = path.read_text(encoding="utf8")
+            visible = re.sub(r"<!--.*?-->", "", text, flags=re.S)
             if (
-                "{{fill}}" in text
-                or "{{title}}" in text
-                or not text.strip()
-                or re.search(r"^## [^\n]+\n\s*(?=^## |\Z)", text, re.M)
+                "{{fill}}" in visible
+                or "{{title}}" in visible
+                or "[NEEDS CLARIFICATION" in visible
+                or not visible.strip()
+                or re.search(r"^## [^\n]+\n\s*(?=^## |\Z)", visible, re.M)
             ):
                 raise ValueError(f"Incomplete document {path}")
         print("Validated", len(docs))
