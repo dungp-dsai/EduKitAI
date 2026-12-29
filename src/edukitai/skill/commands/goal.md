@@ -1,5 +1,7 @@
-# Goal
+# From learning goal to first public draft
 
-Turn the request into an observable outcome. Agree on scope, deadline if relevant and a concrete demonstration of success. Update goal.md, flag any affected milestones and retain past results.
-
-Use a separate course ID for a new subject. Identify motivation, constraints and one observable final task. Translate vague goals into evidence, agree on a rubric and flag unmet prerequisites. Offer $edukitai clarify for open questions or $edukitai roadmap.
+1. Ask “What do you want to achieve, and what should a typical session feel like from opening the site to finishing a lesson?” Offer examples such as a short explanation followed by a challenge, a guided project, or a quiz that adapts to mistakes. Wait for the learner. Reuse clear answers already provided.
+2. Apply clarify.md inline. Ask focused follow-ups about pacing, prerequisite knowledge, feedback, hints, progression and how they will demonstrate success. Identify the first action on the website. Summarize the flow and resolve ambiguity before building. Never send the learner away to run clarify.
+3. Explain that the first draft and every revision will be publicly readable without login and Git history persists. Agree on a dedicated public Pages repository and scope of public content. If authorization is missing, obtain it before uploading. Never publish learner records, names, answers or personal goals by default.
+4. Save answers privately using the goal template, including learning flow, acceptance criteria and publication scope. Merge missing sections into existing goals. Validate goal. Apply roadmap.md internally to plan the course and select the first lesson.
+5. Apply build.md immediately. Turn the agreed flow into a working initial site, with useful content and a real exercise. Follow publish.md automatically. Only after successful anonymous verification start design.md with the public link. No prior visual approval is needed.

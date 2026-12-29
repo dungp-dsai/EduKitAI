@@ -116,8 +116,8 @@ class Workspace(unittest.TestCase):
             )
             try:
                 words = proc.stdout.readline().split()
-                revision = words[1]
-                port = int(words[4].rstrip("."))
+                revision = words[2]
+                port = int(words[5].rstrip("."))
                 with urlopen(f"http://127.0.0.1:{port}/", timeout=5) as response:
                     self.assertEqual(response.read().decode(), text)
             finally:
@@ -125,7 +125,31 @@ class Workspace(unittest.TestCase):
                 proc.wait(timeout=5)
                 proc.stdout.close()
             self.cli("export", ok=False)
+            self.cli("approve", revision, ok=False)
+            self.assertEqual(self.cli("revision").strip(), revision)
+            import os
+            from argparse import Namespace
+            from unittest.mock import patch
+
+            from edukitai import hosting
+
+            old = os.getcwd()
+            try:
+                os.chdir(self.root)
+                args = Namespace(
+                    command="publish", pages="demo/course", revision=revision
+                )
+                with patch(
+                    "edukitai.pages.deploy",
+                    return_value="https://demo.github.io/course/",
+                ):
+                    hosting.run(args)
+            finally:
+                os.chdir(old)
+            self.assertIn("Awaiting design feedback", self.cli("onboarding"))
             self.cli("approve", "wrong", ok=False)
+            self.cli("approve", revision)
+            self.assertIn("Ready for learning", self.cli("onboarding"))
         self.cli("approve", revision)
         exported = Path(self.cli("export").strip())
         self.addCleanup(shutil.rmtree, exported)

@@ -54,15 +54,22 @@ def initialize(root, upgrade=False):
     for key, contents in files.items():
         path = root / key
         path.parent.mkdir(parents=True, exist_ok=True)
-        if upgrade and path.exists() and key.is_relative_to(DEST):
+        if (
+            upgrade
+            and path.exists()
+            and (key.is_relative_to(DEST) or key.parent == workflow.BASE / "templates")
+        ):
             if path.read_text(encoding="utf8") == contents:
                 continue
-            if hashlib.sha256(path.read_bytes()).hexdigest() == legacy.get(
-                key.relative_to(DEST).as_posix()
+            if hashlib.sha256(path.read_bytes()).hexdigest() in legacy.get(
+                key.relative_to(
+                    DEST if key.is_relative_to(DEST) else workflow.BASE
+                ).as_posix(),
+                [],
             ):
                 workflow.write(path, contents, True)
             else:
-                print(f"Preserved customized skill {key}. Merge updates manually")
+                print(f"Preserved customized file {key}. Merge updates manually")
         if not path.exists():
             with path.open("x", encoding="utf8") as stream:
                 stream.write(contents)
@@ -108,7 +115,14 @@ def main():
             initialize((root / (args.path or ".")).resolve())
         elif args.command == "upgrade":
             initialize(root, True)
-        elif args.command in ("preview", "approve", "export", "publish"):
+        elif args.command in (
+            "preview",
+            "approve",
+            "export",
+            "publish",
+            "revision",
+            "onboarding",
+        ):
             if not workflow.safe(PRIVATE / "progress.json").is_file():
                 raise ValueError("Initialize a workspace first")
             hosting.run(args)

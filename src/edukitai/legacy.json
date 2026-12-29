@@ -1,14 +1,54 @@
 {
-  "SKILL.md": "8a80731b4188ccf8aea127f5c14176e2e503aa650b2c874f1270bf10cfd467db",
-  "commands/assess.md": "f7f075a89d6a4ade6bc914f6fde1eaf5d8ca42b7a09d95624bfe082fb7058756",
-  "commands/build.md": "7231d6963cb34dd937157f9f044a2f9f45e1c988367ff054d64e065687862bc7",
-  "commands/clarify.md": "038f2ab2c209a6fe38c727c8d78492c9066bc4ec4e88279cd44cc9f8f61703d9",
-  "commands/design.md": "027b8136e7971fa2c866c8f5e8f789f8a8005aaedc0d1e111a6f37a4ce885a67",
-  "commands/goal.md": "d594c5a9a77fb85f5c37441286f9e777e07ba9dc4b457d842a958b1f8607a0ff",
-  "commands/init.md": "1cbc1448feb149b288761b2d90f285831932c89a2b8e32cea761704f2a0b1111",
-  "commands/learn.md": "388651d9f2f0b79ebc5f4872b7633b46399bb7b40b17645dae35c9253830f5d5",
-  "commands/practice.md": "262b900f783bbc4e7c3120f65025d0d66b41b92a95f70bd997935b6a85b95dfb",
-  "commands/progress.md": "8c54d9865b824185d0d9de65e58a3e9f0b465754fef29300ad27f00ee847722e",
-  "commands/publish.md": "b235e069f7027503e5adf03cb6e08682253af1c579f2a1fe5e7cfaea75efd059",
-  "commands/roadmap.md": "f77d163e0de83f572e64f3704a5466eb6d1d2913dca0dc4f979c33429a8dc789"
+  "SKILL.md": [
+    "8a80731b4188ccf8aea127f5c14176e2e503aa650b2c874f1270bf10cfd467db",
+    "a56bbe0f3fa3a6ea53adfaa55077705ae001ef6923ec068e97615cde23c21fd1"
+  ],
+  "commands/assess.md": [
+    "f7f075a89d6a4ade6bc914f6fde1eaf5d8ca42b7a09d95624bfe082fb7058756",
+    "57ea8a0916b8e92857a2bb3e383f8f9c97f324a5dd45d493334e5182983d259b"
+  ],
+  "commands/build.md": [
+    "7231d6963cb34dd937157f9f044a2f9f45e1c988367ff054d64e065687862bc7",
+    "58be6c418292ff554489db203c250e7b4e856906c896185242f8972f80e9c00e"
+  ],
+  "commands/clarify.md": [
+    "038f2ab2c209a6fe38c727c8d78492c9066bc4ec4e88279cd44cc9f8f61703d9",
+    "00f3cb14324b916a84526869e9be4adc62148a39c3feb4673a738a91774d45ab"
+  ],
+  "commands/design.md": [
+    "027b8136e7971fa2c866c8f5e8f789f8a8005aaedc0d1e111a6f37a4ce885a67",
+    "a3a4c0adafafaba9a64e81bb3eccd59fb75c7a5f6c76acce357b6c694fff2c2b"
+  ],
+  "commands/goal.md": [
+    "d594c5a9a77fb85f5c37441286f9e777e07ba9dc4b457d842a958b1f8607a0ff",
+    "abf0d6f2d557da0ffc0e4cf55133cfec7a5121a3713ca6dbeb92494af5806164"
+  ],
+  "commands/init.md": [
+    "1cbc1448feb149b288761b2d90f285831932c89a2b8e32cea761704f2a0b1111",
+    "39a65424f55b721aa9d8091c3008883a92cc1242b5f12cfa1ff104a30dd5862d"
+  ],
+  "commands/learn.md": [
+    "388651d9f2f0b79ebc5f4872b7633b46399bb7b40b17645dae35c9253830f5d5",
+    "07c0b677d627702fa193cda2f71c1bb4cdc81f5aa639f16d756eb5addd0c52fc"
+  ],
+  "commands/practice.md": [
+    "262b900f783bbc4e7c3120f65025d0d66b41b92a95f70bd997935b6a85b95dfb",
+    "5e65fd7bd460e9f8ca78fb953edc207dec284b1354419312f254b324666142dd"
+  ],
+  "commands/progress.md": [
+    "8c54d9865b824185d0d9de65e58a3e9f0b465754fef29300ad27f00ee847722e",
+    "b2164665277b04bdc97902e7d0fb7b6d181e38c7e1b64467dcfc040767d348db"
+  ],
+  "commands/publish.md": [
+    "b235e069f7027503e5adf03cb6e08682253af1c579f2a1fe5e7cfaea75efd059",
+    "1cf29fa70c77895d14e395cec14cdb67c41930d1ed09d906d1fa440935b331d9"
+  ],
+  "commands/roadmap.md": [
+    "f77d163e0de83f572e64f3704a5466eb6d1d2913dca0dc4f979c33429a8dc789",
+    "32307a86b67791857df55c0b51eac0e067072a282effcfee2652f60f3a3f24bf"
+  ],
+  "templates/goal-template.md": [
+    null,
+    "b5743eb986e74213a170ff93f84bd18d879d75b0a7660219466db8590fca207a"
+  ]
 }

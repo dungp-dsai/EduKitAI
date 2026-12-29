@@ -70,3 +70,20 @@ class Pages(unittest.TestCase):
             self.assertNotIn(
                 "old.css", run("git", "ls-tree", "edukitai-pages", cwd=remote)
             )
+            blocked = root / "blocked"
+            blocked.mkdir()
+            (blocked / "index.html").write_text("lesson")
+            with (
+                patch.object(pages, "command", local),
+                patch.object(
+                    pages,
+                    "urlopen",
+                    side_effect=lambda *a, **kw: io.BytesIO(b"Sign in to ChatGPT"),
+                ),
+                patch.object(pages.time, "sleep"),
+                self.assertRaisesRegex(ValueError, "not yet verified"),
+            ):
+                pages.deploy("demo/course", blocked, "private", root)
+            self.assertEqual(
+                json.loads((root / "published.json").read_text())["revision"], "1"
+            )

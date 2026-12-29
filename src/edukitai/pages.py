@@ -113,13 +113,16 @@ def deploy(repo, target, revision, folder):
                     folder / "published.json",
                     json.dumps(
                         dict(
-                            url=url, revision=revision, commit=git("rev-parse", "HEAD")
+                            url=url,
+                            repo=repo,
+                            revision=revision,
+                            commit=git("rev-parse", "HEAD"),
                         )
                     ),
                     True,
                 )
                 print("Verified public site", url)
-                return
+                return url
         except HTTPError as error:
             if error.code not in (404, 503):
                 raise

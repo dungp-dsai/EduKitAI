@@ -4,7 +4,7 @@ Build a learning website and study with Codex. Python 3.10+ and a Codex client w
 
 ## Quick start
 
-Install from a local checkout with `uv tool install .` for v0.0.2 development. The PyPI command `uv tool install edukitai` installs the latest published release.
+Install from a local checkout with `uv tool install .` for v0.0.3 development. The PyPI command `uv tool install edukitai` installs the latest published release.
 
 ```sh
 edukitai init my-learning --ai codex
@@ -17,7 +17,7 @@ Use `edukitai init --here` in an existing project. Initialization adds missing f
 
 ## Inside Codex
 
-Invoke the project skill with any of these prompts in any order.
+Start with goal. Codex handles clarification and the first public draft before design review and tutoring.
 
 | Prompt | Result |
 | --- | --- |
@@ -39,23 +39,23 @@ The terminal provides `init`, `check`, `version` and `progress`. Run checks and 
 
 ## From first draft to a public course
 
-Start with `$edukitai design` and describe what you want learners to do. Codex builds a working slice, tests it and offers a hosted preview. Try the exercise. Reply with changes as often as needed. Each revision gets its own snapshot. Say “this version is ready” when satisfied. Codex then suggests finishing features, publishing publicly or starting a lesson. You can return to design anytime.
+Start with `$edukitai goal`. Codex asks how a typical learning session should work, clarifies requirements, builds a roadmap and creates a working first lesson. With permission it publishes the draft to a dedicated public GitHub Pages site. Visitors need neither GitHub nor ChatGPT credentials. Review that URL, request changes and repeat until satisfied. Codex then records acceptance and guides you to the first lesson.
 
-Public hosting uses the agent's Sites integration when it supports anonymous access. The fallback needs Git, an authenticated GitHub CLI with Pages permissions and a dedicated initialized public repository per course. Always review the output for sensitive content. Public Git history retains earlier deployments.
-
-For manual operation, put static files in the directory reported by `edukitai course`. Start `edukitai preview` in one terminal. Only use `--host 0.0.0.0` on a trusted agent network with managed preview access. In another terminal run the following after review, substituting the printed digest and your repository.
+The publishing agent needs Git, an authenticated GitHub CLI and Pages permissions on an initialized public repository per course. Every draft and its Git history are public. Inspect all output for sensitive information before uploading. Keep learner records private. Local preview is for development only.
 
 ```sh
-edukitai approve DIGEST
-edukitai export
+edukitai revision
 edukitai publish --pages OWNER/REPO --revision DIGEST
+edukitai onboarding
+# After the learner accepts the published version
+edukitai approve DIGEST
 ```
 
-Export creates a temporary directory for static hosting. Pages replaces the dedicated edukitai-pages branch contents, checks the anonymous site against all approved files and saves published.json privately. Edits require a fresh preview and approval. The checks reject links, hidden files and unexpected extensions. They cannot detect every secret. Servers and databases need a separate hosting plan.
+Use the digest printed by revision. Publish replaces the dedicated edukitai-pages branch contents and verifies the public page and assets without login. Reuse the repository on each iteration. Changes require another publication and review. Only accepted output can be exported. The Codex skill enforces the tutoring sequence. CLI record keeping remains available independently.
 
 ## Workspace tools
 
-Upgrade your installed CLI first, then run `edukitai upgrade` at the existing workspace root and restart Codex. Unmodified 0.0.1 skills are refreshed by checksum. Customized instructions are reported for manual merging. Existing private files remain in the default course. Move any legacy public build into site/default after reviewing it.
+Upgrade your installed CLI first, then run `edukitai upgrade` at the existing workspace root and restart Codex. Unmodified 0.0.1 and 0.0.2 skills are refreshed by checksum. Customized instructions are reported for manual merging. Existing private files remain in the default course. Move any legacy public build into site/default after reviewing it.
 
 ```sh
 edukitai course calculus

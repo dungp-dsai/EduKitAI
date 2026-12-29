@@ -54,6 +54,8 @@ def register(commands):
     preview.add_argument(
         "--host", choices=["127.0.0.1", "0.0.0.0"], default="127.0.0.1"
     )
+    commands.add_parser("revision")
+    commands.add_parser("onboarding")
     commands.add_parser("approve").add_argument("revision")
     commands.add_parser("export")
     publish = commands.add_parser("publish")
@@ -70,35 +72,60 @@ def run(args):
         target = Path(temp)
         revision = snapshot(source, target)
         last = history[-1] if history else {}
+        if args.command == "revision":
+            print(revision)
+            return
+        if args.command == "publish":
+            from .pages import deploy
+
+            if revision != args.revision:
+                raise ValueError("Publication revision mismatch")
+            published = safe(folder / "published.json")
+            previous = json.loads(published.read_text()) if published.exists() else {}
+            if previous.get("repo", args.pages).lower() != args.pages.lower():
+                raise ValueError(
+                    "Use the existing course repository " + previous["repo"]
+                )
+            url = deploy(args.pages, target, revision, folder)
+            if not url:
+                raise ValueError("Anonymous access unverified")
+            if last.get("revision") != revision or last.get("url") != url:
+                history.append(dict(revision=revision, url=url, approved=False))
+                write(state, json.dumps(history, indent=2), True)
+            print(
+                "Open",
+                url,
+                "and request changes or accept this public design with edukitai approve",
+                revision,
+            )
+            return
         if args.command == "preview":
             with ThreadingHTTPServer(
                 (args.host, args.port),
                 partial(SimpleHTTPRequestHandler, directory=str(target)),
             ) as server:
-                history.append(dict(revision=revision, approved=False))
-                write(state, json.dumps(history, indent=2), True)
                 print(
-                    f"Review {revision} on port {server.server_port}. Request changes or accept with edukitai approve {revision}",
+                    f"Local QA {revision} on port {server.server_port}. Publish before learner review.",
                     flush=True,
                 )
                 server.serve_forever()
-        elif revision != last.get("revision"):
-            raise ValueError("Review the current site with edukitai preview first")
+        elif revision != last.get("revision") or not last.get("url"):
+            raise ValueError("Publish the current draft for anonymous review first")
         elif args.command == "approve":
             if revision != args.revision:
                 raise ValueError("Revision mismatch")
             last["approved"] = True
             write(state, json.dumps(history, indent=2), True)
+            print("Design accepted.", last["url"], "Start with $edukitai learn")
+        elif args.command == "onboarding":
             print(
-                "Approved. Ask Codex to publish with $edukitai publish or continue with $edukitai learn"
+                "Ready for learning"
+                if last.get("approved")
+                else "Awaiting design feedback",
+                last["url"],
+                revision,
             )
         elif last.get("approved"):
-            if args.command == "publish":
-                from .pages import deploy
-
-                if revision != args.revision:
-                    raise ValueError("Publication revision mismatch")
-                return deploy(args.pages, target, revision, folder)
             import shutil
 
             dest = Path(tempfile.mkdtemp(prefix="edukitai-public-"))
