@@ -42,6 +42,10 @@ jobs:
           edukitai init course
           cd course
           edukitai check
+          test -f .edukitai/templates/lesson-template.md
+          python .edukitai/scripts/workflow.py course calculus
+          edukitai draft lesson slope --title Slope
+          test -s .edukitai/private/courses/calculus/lesson/slope.md
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "v$(edukitai version)"
           fi

@@ -1,1 +1,9 @@
-Inspect existing site/ code and design. Implement the requested feature or build an accessible responsive course with roadmap navigation, an initial lesson, worked example and interactive practice with feedback. Default to dependency-free HTML/CSS/JS with relative URLs. Persist local progress in browser storage. Respect existing frameworks. Run available builds and tests, serve only public output and verify links and behavior. Report what was checked. Leave deployment to publish.
+# Implement a learning experience
+
+Read the approved direction, outstanding requests and roadmap. Inspect the existing framework and build process. Record technical decisions in architecture. Keep sources separate from the static output shown by edukitai course.
+
+Build the requested changes in code. For a new project default to semantic HTML, CSS and JS with relative URLs, navigation, a real initial lesson, worked example and an accessible interactive exercise with actionable feedback. Use stable lesson IDs and scoped browser storage. Do not publish private answers or assessment history. Explain that browser state is device-local.
+
+Run builds, tests and link checks. Inspect mobile and keyboard behavior. Put only static public assets in site/COURSE/index.html and its sibling assets. For server features select a compatible host and explicitly discuss infrastructure and privacy before changing the deployment model.
+
+Return to design.md step 3 for every changed build. Never silently replace a deployed version.

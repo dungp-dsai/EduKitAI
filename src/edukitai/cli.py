@@ -1,8 +1,12 @@
 import argparse
+import hashlib
 import json
 import shutil
+import subprocess
 from importlib.metadata import version
 from pathlib import Path
+
+from . import hosting, workflow
 
 SKILL = Path(__file__).with_name("skill")
 COMMANDS = "init goal clarify roadmap design build publish learn practice assess progress".split()
@@ -15,18 +19,26 @@ def workspace_files():
     for cmd in COMMANDS:
         name = Path("commands") / f"{cmd}.md"
         yield DEST / name, (SKILL / name).read_text(encoding="utf8")
-    yield PRIVATE / "profile.md", "# Learner\n\n## Background\n\n## Preferences\n"
-    yield PRIVATE / "progress.json", '{"lessons": {}, "attempts": []}\n'
-    yield PRIVATE / "goal.md", "# Goal\n\n## Outcomes\n\n## Success criteria\n"
-    yield PRIVATE / "roadmap.md", "# Roadmap\n\n## Milestones\n"
+    package = SKILL.parent
+    for path in (package / "templates").glob("*.md"):
+        yield workflow.BASE / "templates" / path.name, path.read_text(encoding="utf8")
     yield (
-        PRIVATE / "design.md",
-        "# Design\n\n## Audience\n\n## Layout and interactions\n",
+        workflow.BASE / "scripts/workflow.py",
+        (package / "workflow.py").read_text(encoding="utf8"),
     )
+    yield PRIVATE / "progress.json", workflow.EMPTY
+    for kind in ("profile", "goal", "roadmap", "design"):
+        yield (
+            PRIVATE / (kind + ".md"),
+            (package / "templates" / (kind + "-template.md"))
+            .read_text(encoding="utf8")
+            .replace("{{title}}", kind),
+        )
 
 
-def initialize(root):
+def initialize(root, upgrade=False):
     files = dict(workspace_files())
+    legacy = json.loads((SKILL.parent / "legacy.json").read_text())
     ignore = root / ".gitignore"
     for path in [ignore, *(root / key for key in files)]:
         if path.resolve() != path or (path.exists() and not path.is_file()):
@@ -42,14 +54,26 @@ def initialize(root):
     for key, contents in files.items():
         path = root / key
         path.parent.mkdir(parents=True, exist_ok=True)
+        if upgrade and path.exists() and key.is_relative_to(DEST):
+            if path.read_text(encoding="utf8") == contents:
+                continue
+            if hashlib.sha256(path.read_bytes()).hexdigest() == legacy.get(
+                key.relative_to(DEST).as_posix()
+            ):
+                workflow.write(path, contents, True)
+            else:
+                print(f"Preserved customized skill {key}. Merge updates manually")
         if not path.exists():
             with path.open("x", encoding="utf8") as stream:
                 stream.write(contents)
     print(f"Open Codex in {root} and run $edukitai init")
 
 
-def progress(root):
-    data = json.loads((root / PRIVATE / "progress.json").read_text(encoding="utf8"))
+def progress():
+    root = workflow.course()[1]
+    data = json.loads(
+        (workflow.safe(root / "progress.json")).read_text(encoding="utf8")
+    )
     lessons, attempts = data["lessons"], data["attempts"]
     if not isinstance(lessons, dict) or not isinstance(attempts, list):
         raise ValueError("Invalid progress format")
@@ -72,6 +96,9 @@ def main():
     init.add_argument("--ai", choices=["codex"], default="codex")
     for name in ("check", "progress", "version"):
         commands.add_parser(name)
+    commands.add_parser("upgrade")
+    workflow.register(commands)
+    hosting.register(commands)
     args = parser.parse_args()
     root = Path.cwd()
     try:
@@ -79,6 +106,14 @@ def main():
             print(version("edukitai"))
         elif args.command == "init":
             initialize((root / (args.path or ".")).resolve())
+        elif args.command == "upgrade":
+            initialize(root, True)
+        elif args.command in ("preview", "approve", "export", "publish"):
+            if not workflow.safe(PRIVATE / "progress.json").is_file():
+                raise ValueError("Initialize a workspace first")
+            hosting.run(args)
+        elif args.command not in ("check", "progress"):
+            workflow.run(args)
         else:
             if args.command == "check":
                 for key, _ in workspace_files():
@@ -87,6 +122,13 @@ def main():
                 print(
                     "Workspace OK. Codex CLI:", shutil.which("codex") or "not on PATH"
                 )
-            progress(root)
-    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            progress()
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        RuntimeError,
+        subprocess.CalledProcessError,
+    ) as exc:
         parser.error(str(exc))

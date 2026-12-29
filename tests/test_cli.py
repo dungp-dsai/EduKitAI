@@ -66,3 +66,79 @@ class Workspace(unittest.TestCase):
     def test_symlink(self):
         (self.root / ".agents").symlink_to(self.root, target_is_directory=True)
         self.cli("init", "--here", ok=False)
+
+    def test_course_lifecycle(self):
+        self.cli("init", "--here")
+        self.cli("course", "math")
+        self.cli("record", "slope", "planned")
+        self.cli("record", "slope", "fail", "--feedback", "mixed axes")
+        self.cli("record", "slope", "pass", "--feedback", "correct transfer")
+        self.cli("record", "slope", "done")
+        self.cli("record", "slope", "active")
+        self.assertIn("1/2", self.cli("progress"))
+        self.cli("course", "default")
+        self.assertIn("0/0", self.cli("progress"))
+        self.cli("course", "math")
+        self.assertIn("1/1", self.cli("progress"))
+        self.cli("course", "../unsafe", ok=False)
+
+    def test_templates(self):
+        self.cli("init", "--here")
+        override = self.root / ".edukitai/overrides/lesson-template.md"
+        override.parent.mkdir()
+        override.write_text("# {{title}}\n{{fill}}")
+        path = (
+            self.root / self.cli("draft", "lesson", "one", "--title", "Slope").strip()
+        )
+        self.assertEqual(path.read_text(), "# Slope\n{{fill}}")
+        self.cli("validate", "lesson", ok=False)
+        path.write_text("# Slope\nRise over run")
+        self.cli("draft", "lesson", "one")
+        self.cli("validate", "lesson")
+        self.assertIn("Rise", path.read_text())
+
+    def test_review_loop(self):
+        import shutil
+        from urllib.request import urlopen
+
+        self.cli("init", "--here")
+        site = self.root / "site/default"
+        site.mkdir(parents=True)
+        index = site / "index.html"
+        for text in ["draft", "revised"]:
+            index.write_text(text)
+            self.cli("export", ok=False)
+            proc = subprocess.Popen(
+                ["edukitai", "preview", "--port", "0"],
+                cwd=self.root,
+                stdout=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                words = proc.stdout.readline().split()
+                revision = words[1]
+                port = int(words[4].rstrip("."))
+                with urlopen(f"http://127.0.0.1:{port}/", timeout=5) as response:
+                    self.assertEqual(response.read().decode(), text)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+                proc.stdout.close()
+            self.cli("export", ok=False)
+            self.cli("approve", "wrong", ok=False)
+        self.cli("approve", revision)
+        exported = Path(self.cli("export").strip())
+        self.addCleanup(shutil.rmtree, exported)
+        self.assertEqual((exported / "index.html").read_text(), "revised")
+        index.write_text("changed")
+        self.cli("export", ok=False)
+        index.write_text("revised")
+        (site / "secret.js").symlink_to(self.private / "profile.md")
+        self.cli("export", ok=False)
+
+    def test_upgrade(self):
+        self.cli("init", "--here")
+        cmd = self.root / ".agents/skills/edukitai/commands/design.md"
+        cmd.write_text("custom")
+        self.cli("upgrade")
+        self.assertEqual(cmd.read_text(), "custom")

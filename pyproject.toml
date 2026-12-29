@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "edukitai"
-version = "0.0.1"
+version = "0.0.2"
 description = "Create a personal learning workspace and teach with Codex"
 readme = "README.md"
 requires-python = ">=3.10"
