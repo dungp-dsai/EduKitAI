@@ -1,0 +1,1 @@
+Run edukitai progress. Compare counts and recent attempt evidence with the roadmap. Separate completion from mastery, describe unassessed areas and suggest one concrete next exercise. If no data exists, say so and offer a diagnostic.

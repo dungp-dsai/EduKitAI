@@ -1,0 +1,1 @@
+Compare the request with saved goals, design and roadmap. Ask the highest-impact unresolved question first, with concrete options. Record the answer in the affected document. Distinguish assumptions from decisions.

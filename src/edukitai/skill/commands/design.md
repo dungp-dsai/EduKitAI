@@ -1,0 +1,1 @@
+Translate the learner's preferences into layout, navigation, typography, colors, accessible interactions and mobile behavior in design.md. Show a working prototype in site/ or update the existing design. Check keyboard use and narrow screens. Invite revisions and preserve progress and content.

@@ -1,0 +1,1 @@
+State the criterion first. Give a fresh independent task without hints and wait for the response. Grade against the criterion, explain evidence, record the result and recommend targeted practice. Mark done only if all lesson criteria were met.

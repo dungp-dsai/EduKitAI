@@ -1,0 +1,1 @@
+Select a weak skill or requested topic. Present one appropriately challenging exercise and wait for an attempt. Give graduated hints before solutions. Explain feedback with evidence, record graded attempts and offer a transfer problem.

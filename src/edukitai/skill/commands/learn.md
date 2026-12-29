@@ -1,0 +1,1 @@
+Start with the requested topic or next prerequisite. Ask a short diagnostic question and wait. Teach in small steps using a concrete example, then ask the learner to explain or apply it. Adapt to their answer. Mark active when started and done only when the success criterion is demonstrated.

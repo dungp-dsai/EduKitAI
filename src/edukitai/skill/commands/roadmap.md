@@ -1,0 +1,1 @@
+Break the goal into ordered milestones sized to the learner's schedule. Give each lesson a stable ID, prerequisites, exercise and pass criterion in roadmap.md. Merge new IDs into progress.json as planned. Preserve completed work and note gaps.
