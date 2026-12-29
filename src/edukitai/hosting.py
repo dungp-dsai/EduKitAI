@@ -1,4 +1,4 @@
-"""Audit, preview, iterate on, approve, export, and optionally publish course sites."""
+"""Audit, local QA preview, publish to any live URL, iterate, approve, and export course sites."""
 
 import hashlib
 import json
@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .audit import audit_site, checklist_summary, count_checkboxes, format_report
 from .workflow import course, safe, write
@@ -16,6 +17,7 @@ PUBLIC = (
     ".html .css .js .mjs .json .png .jpg .jpeg .webp .avif .gif .svg .ico "
     ".woff .woff2 .mp4 .webm .mp3 .vtt .webmanifest"
 ).split()
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "0.0.0.0", "::1"}
 
 
 def snapshot(source, target):
@@ -54,6 +56,19 @@ def snapshot(source, target):
     return digest.hexdigest()
 
 
+def _validate_live_url(raw_url: str) -> str:
+    url = raw_url.strip()
+    parsed = urlsplit(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in ("https", "http") or not host:
+        raise ValueError("Provide a valid http(s) live URL")
+    if host in LOOPBACK_HOSTS or host.endswith(".localhost"):
+        raise ValueError(
+            "Refusing loopback/localhost URL for learner review; publish to a reachable live URL"
+        )
+    return url
+
+
 def _upsert_review(history, revision, **updates):
     if history and history[-1].get("revision") == revision:
         entry = history[-1]
@@ -63,6 +78,7 @@ def _upsert_review(history, revision, **updates):
             "approved": False,
             "audited": False,
             "mode": "local",
+            "provider": None,
             "url": None,
             "feedback": [],
         }
@@ -75,7 +91,8 @@ def _upsert_review(history, revision, **updates):
 
 def register(commands):
     preview = commands.add_parser(
-        "preview", help="Serve the current course site locally for inspection and QA"
+        "preview",
+        help="Serve locally for agent QA only (not for remote learner review)",
     )
     preview.add_argument("--port", type=int, default=8000)
     preview.add_argument(
@@ -99,15 +116,29 @@ def register(commands):
     )
     onboarding.add_argument("--json", action="store_true", dest="as_json")
     commands.add_parser(
-        "approve", help="Accept the audited or previewed site revision"
+        "approve", help="Accept the live reviewed site revision"
     ).add_argument("revision")
     commands.add_parser(
         "export", help="Export the approved site snapshot to a clean directory"
     )
     publish = commands.add_parser(
-        "publish", help="Optionally deploy the site snapshot to GitHub Pages"
+        "publish",
+        help="Record any reachable live URL (--url) or optionally deploy to GitHub Pages (--pages)",
     )
-    publish.add_argument("--pages", required=True)
+    dest = publish.add_mutually_exclusive_group(required=True)
+    dest.add_argument(
+        "--url",
+        help="Reachable live/public URL from your agent preview, Cloud Run, Vercel, Netlify, Cloudflare, or tunnel",
+    )
+    dest.add_argument(
+        "--pages",
+        help="Optional GitHub Pages repository (OWNER/REPO)",
+    )
+    publish.add_argument(
+        "--provider",
+        default="live",
+        help="Hosting or preview provider label (e.g. agent-preview, cloud-run, vercel, netlify, cloudflare)",
+    )
     publish.add_argument("--revision", required=True)
 
 
@@ -133,6 +164,7 @@ def run(args):
                 "approved": False,
                 "audited": False,
                 "url": None,
+                "provider": None,
                 "iterations": len(history),
                 "tasks": tasks_info,
                 "checklist": checklist_info,
@@ -181,16 +213,37 @@ def run(args):
             write(state, json.dumps(history, indent=2) + "\n", True)
             print(
                 f"Recorded feedback #{len(items)} for {revision[:12]} "
-                f"(iteration {len(history)}). Update design.md, append tasks, rebuild, and run edukitai audit."
+                f"(iteration {len(history)}). Update design.md, append tasks, rebuild, re-audit, and republish live."
             )
             return
 
         if args.command == "publish":
-            from .pages import deploy
-
             if revision != args.revision:
                 raise ValueError("Publication revision mismatch")
             published = safe(folder / "published.json")
+            if args.url:
+                url = _validate_live_url(args.url)
+                provider = (args.provider or "live").strip() or "live"
+                write(
+                    published,
+                    json.dumps(
+                        dict(url=url, provider=provider, revision=revision), indent=2
+                    )
+                    + "\n",
+                    True,
+                )
+                _upsert_review(
+                    history, revision, url=url, provider=provider, mode="live"
+                )
+                write(state, json.dumps(history, indent=2) + "\n", True)
+                print(
+                    f"Live site ({provider}): {url} — share with learner to iterate, "
+                    f"or approve with edukitai approve {revision}"
+                )
+                return
+
+            from .pages import deploy
+
             previous = (
                 json.loads(published.read_text(encoding="utf8"))
                 if published.exists()
@@ -203,7 +256,9 @@ def run(args):
             url = deploy(args.pages, target, revision, folder)
             if not url:
                 raise ValueError("Anonymous access unverified")
-            _upsert_review(history, revision, url=url, mode="pages")
+            _upsert_review(
+                history, revision, url=url, provider="github-pages", mode="pages"
+            )
             write(state, json.dumps(history, indent=2) + "\n", True)
             print(
                 "Open",
@@ -214,16 +269,13 @@ def run(args):
             return
 
         if args.command == "preview":
-            _upsert_review(history, revision, mode="preview")
-            write(state, json.dumps(history, indent=2) + "\n", True)
             with ThreadingHTTPServer(
                 (args.host, args.port),
                 partial(SimpleHTTPRequestHandler, directory=str(target)),
             ) as server:
                 print(
-                    f"Local preview {revision} on port {server.server_port}. "
-                    f"Open http://{args.host}:{server.server_port}/ to inspect and iterate, "
-                    f"or approve with edukitai approve {revision}",
+                    f"Local QA {revision} on port {server.server_port}. "
+                    f"Publish to a reachable live URL before learner review.",
                     flush=True,
                 )
                 server.serve_forever()
@@ -236,15 +288,19 @@ def run(args):
             approved = bool(matched and last.get("approved"))
             audited = bool(matched and last.get("audited"))
             url = last.get("url") if matched else None
+            provider = last.get("provider") if matched else None
             if approved:
                 status = "ready"
                 label = "Ready for learning"
-            elif matched:
+            elif matched and url:
                 status = "awaiting_feedback"
                 label = "Awaiting design feedback"
+            elif matched and audited:
+                status = "needs_live_url"
+                label = "Audited — publish to a reachable live URL for learner review"
             else:
                 status = "needs_audit"
-                label = "Needs audit and review"
+                label = "Needs audit and live publication"
             payload = {
                 "status": status,
                 "course": name,
@@ -253,6 +309,7 @@ def run(args):
                 "approved": approved,
                 "audited": audited,
                 "url": url,
+                "provider": provider,
                 "iterations": len(history),
                 "feedback_count": sum(
                     len(item.get("feedback", [])) for item in history
@@ -267,9 +324,9 @@ def run(args):
                 print(" ".join(p for p in parts if p))
             return
 
-        if revision != last.get("revision"):
+        if revision != last.get("revision") or not last.get("url"):
             raise ValueError(
-                "Run edukitai audit or edukitai preview on the current revision first"
+                "Publish the current revision to a reachable live URL first (edukitai publish --url <LIVE_URL> --revision <DIGEST>)"
             )
 
         if args.command == "approve":
@@ -277,10 +334,7 @@ def run(args):
                 raise ValueError("Revision mismatch")
             last["approved"] = True
             write(state, json.dumps(history, indent=2) + "\n", True)
-            extra = f" {last['url']}" if last.get("url") else ""
-            print(
-                f"Design accepted.{extra} Start with $edukitai learn (or publish anytime with $edukitai publish)."
-            )
+            print(f"Design accepted. {last['url']} Start with $edukitai learn")
             return
 
         if last.get("approved"):

@@ -40,12 +40,15 @@
 
 {{fill}}
 
-## Preview, verification, and optional hosting
+## Local QA and live website delivery
 
 <!--
-  - Automated check: `edukitai audit` (and `edukitai audit --strict`)
-  - Local / agent preview: `edukitai preview` or native agent/IDE/ChatGPT preview resource
-  - Optional sharing/deployment: `edukitai export` or `edukitai publish` only when learner explicitly asks
+  - Automated audit: `edukitai audit` (and `edukitai audit --strict`)
+  - Agent-only local QA: `edukitai preview` (never shared as the learner's review link)
+  - Live reachable URL: publish `site/<course>/` via the agent/platform's best available live
+    preview or cloud/static host (ChatGPT/Codex/IDE hosted preview, Cloud Run, Vercel, Netlify,
+    Cloudflare Pages, or HTTPS tunnel — no hardcoded GitHub Pages) and record via
+    `edukitai publish --url <LIVE_URL> --revision <DIGEST> --provider <PROVIDER>`.
 -->
 
 {{fill}}

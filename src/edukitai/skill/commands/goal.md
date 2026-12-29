@@ -20,7 +20,7 @@ Orchestrate the full onboarding pipeline automatically without making the learne
   2. Core learning flow & interactive style (what widget/sandbox will make the topic click),
   3. Visual aesthetic/vibe & device context (desktop/mobile),
   4. Feedback & hint preference.
-- Default preview mode to **local/agent-native preview** (note in `goal.md` that public sharing/hosting is optional and only happens if requested later).
+- Note in `goal.md` that the website will be delivered on a **real reachable live/public URL** using whatever hosting or preview resource the user's agent/platform has available (e.g., ChatGPT/Codex/IDE hosted preview, Cloud Run, Vercel, Netlify, Cloudflare, or tunnel — **not** unreachable `localhost` and **not** forced GitHub Pages), and that `.edukitai/private/` stays strictly private.
 - Run `edukitai validate goal` once every `[NEEDS CLARIFICATION]` marker is resolved.
 
 ### 3. Plan Curriculum (`commands/roadmap.md`)
@@ -40,16 +40,18 @@ Orchestrate the full onboarding pipeline automatically without making the learne
 ### 6. Build, Self-Audit, and Converge (`commands/build.md` → `commands/review.md`)
 
 - Run `commands/build.md` to implement all phases in `site/<course>/`, checking off each `- [x] T###` as completed.
-- **MANDATORY GATE**: Run `commands/review.md` immediately after building. Execute `edukitai audit`, inspect the live preview, grade against the 6-dimension rubric, and loop through up to **3 automatic Convergence rounds** until 0 CRITICAL and 0 HIGH gaps remain.
+- **MANDATORY GATE**: Run `commands/review.md` immediately after building. Execute `edukitai audit`, inspect via local QA, grade against the 6-dimension rubric, and loop through up to **3 automatic Convergence rounds** until 0 CRITICAL and 0 HIGH gaps remain.
 - Never present an unaudited or un-converged draft to the learner.
 
-### 7. Enter Live Preview & Learner Iteration Loop (`commands/design.md` Mode B)
+### 7. Publish to a Reachable Live URL & Enter Learner Iteration Loop (`commands/publish.md` → `commands/design.md` Mode B)
 
-- Hand off directly to `commands/design.md` **Mode B**: share the live preview via the user's available agent/local preview resource, give a 60-second interactive walkthrough, and invite critique and multi-round iteration until the learner explicitly accepts the site.
+- Run `commands/publish.md` to deliver `site/<course>/` to a **real reachable live/public URL** via the best hosting or preview resource available in the user's environment (never `localhost`, never forced GitHub Pages) and record it with `edukitai publish --url <LIVE_URL> --revision <DIGEST>`.
+- Hand off directly to `commands/design.md` **Mode B**: share the verified live URL, give a 60-second interactive walkthrough, and invite critique and multi-round iteration until the learner explicitly accepts the site.
 
 ## Done When
 
 - [ ] `goal.md`, `roadmap.md`, `design.md`, `architecture.md`, `tasks.md`, and `checklist.md` are drafted and validated
 - [ ] Initial learning website is built in `site/<course>/` with a real interactive lesson and zero placeholders
 - [ ] `commands/review.md` converged with `edukitai audit` passing (0 CRITICAL / 0 HIGH gaps)
-- [ ] Learner is presented with a working live preview and guided walkthrough under `commands/design.md` Mode B
+- [ ] Converged site is live at a verified reachable URL via `commands/publish.md` (never `localhost`)
+- [ ] Learner is presented with the live URL and guided walkthrough under `commands/design.md` Mode B

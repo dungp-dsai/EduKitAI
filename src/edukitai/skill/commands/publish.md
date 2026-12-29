@@ -1,34 +1,51 @@
-# Publish — Optional Static Export or Public Hosting
+# Publish — Deliver a Reachable Live Website (Any Available Host or Agent Resource)
 
-**Publishing is strictly OPTIONAL.** Learners never need GitHub Pages or public hosting to preview, iterate on, approve, or learn from their course website. Run this command **only** when the learner explicitly asks to export or share their site publicly.
+Every learner review and iteration MUST happen on a **real, clickable, live/public website URL** — never an unreachable `localhost` / `127.0.0.1` address or a raw file path, and never forced onto GitHub Pages.
+
+## Resource Priority Order (Detect & Use What's Available)
+
+Inspect what live hosting or preview capability is available in the current environment and pick the fastest, cleanest reachable option (do **NOT** force GitHub Pages):
+
+1. **Agent / Platform Built-In Live Preview or Hosted URL** — e.g., ChatGPT/Codex/IDE hosted preview URL, cloud sandbox public preview URL, or built-in live app publishing tool provided by the user's platform.
+2. **Connected Cloud or Static Host** — e.g., Google Cloud Run, Vercel, Netlify, Cloudflare Pages, Surge, Fly.io, or any hosting CLI/plugin already authenticated in the environment.
+3. **Live Public HTTPS Tunnel** — e.g., exposing `edukitai preview` through an authenticated HTTPS tunnel (Cloudflare Tunnel, ngrok, Tailscale Funnel, etc.) when no direct static host is configured.
+4. **Optional GitHub Pages (Only If Explicitly Chosen)** — `edukitai publish --pages OWNER/REPO --revision <DIGEST>` only when the learner specifically asks to use GitHub Pages.
+
+**Forbidden**:
+- Never give the learner `http://localhost:...`, `http://127.0.0.1:...`, `http://0.0.0.0:...`, or `file://...` as the review URL. (`edukitai publish --url` explicitly rejects loopback URLs.)
+- Never push to the EduKitAI toolkit repository or upload `.edukitai/private/` or the workspace root.
 
 ## Execution Steps
 
-### 1. Confirm Destination & Privacy Consent
+### 1. Pre-Publish Audit & Privacy Gate
 
-- Run `edukitai onboarding --json` and `edukitai audit`. Require a clean audit before exporting or publishing.
-- Offer the learner clear sharing options (if they did not specify one):
-  - **Option A — Clean Static Export (`edukitai export`)**: Produces a self-contained static directory ready to drop onto any host (Netlify, Vercel, Cloudflare Pages, university/personal server, or local archive) with zero GitHub requirement.
-  - **Option B — GitHub Pages (`edukitai publish --pages OWNER/REPO --revision DIGEST`)**: Deploys `site/<course>/` to a dedicated `edukitai-pages` branch of a learner-chosen public GitHub repository.
-- Before any public upload, explicitly remind the learner that everything in `site/<course>/` (and Git history if using Pages) becomes publicly readable, and confirm consent. Never upload `.edukitai/private/`, learner records, or personal keys.
+- Run `edukitai check`, `edukitai audit --json`, and `edukitai revision`.
+- Require `edukitai audit` to pass with 0 errors. Verify `site/<course>/` contains zero personal learner data, private answers, API keys, or secrets.
+- Confirm with the learner if deploying to a public internet URL for the first time (explain that static files under `site/<course>/` will be viewable at that URL, while `.edukitai/private/` stays strictly private). Reuse the same live destination across subsequent iterations so the learner keeps one consistent URL.
 
-### 2. Audit & Execute Chosen Option
+### 2. Deploy & Verify Reachability
 
-- Inspect `site/<course>/` and run `edukitai check`, `edukitai audit --strict` (resolve or confirm any warnings), and `edukitai revision`.
-- **If Static Export**:
-  - Require learner approval (`edukitai approve <DIGEST>`) if not yet approved, then run `edukitai export` and return the exported directory path.
-- **If GitHub Pages**:
-  - Verify `gh auth status` and agree on a dedicated initialized public repository (`OWNER/REPO`) — never push to the EduKitAI toolkit repository or upload the workspace root.
-  - Run `edukitai publish --pages OWNER/REPO --revision <DIGEST>`.
-  - Require successful unauthenticated verification of the deployed page and assets. If hosting access is missing, explain precisely what permission is needed and offer Static Export as an instant alternative.
+- Deploy ONLY the clean static directory `site/<course>/` (never the workspace root) using the highest-priority live resource available above.
+- **Verify the live URL before sharing**: confirm the URL returns HTTP 200 with the expected `index.html` and sibling assets (CSS/JS) and is reachable without a broken redirect or unexpected login wall.
+- If no hosting/preview tool is connected yet in the environment, tell the learner clearly which live hosting/preview resource is missing and ask which one they want to connect — do **not** fall back to a broken `localhost` link.
 
-### 3. Record Deployment
+### 3. Record the Live URL & Revision
 
-- Draft/update `deployment.md` via `edukitai draft deployment --title "<Course Title>"` with the revision digest, destination/URL, verification check, and rollback steps.
-- Run `edukitai validate deployment` and return the resulting export path or live public URL.
+- Run:
+  ```sh
+  edukitai publish --url "<LIVE_URL>" --revision "<DIGEST>" --provider "<provider-name>"
+  ```
+  (Or, only if the learner chose GitHub Pages: `edukitai publish --pages OWNER/REPO --revision "<DIGEST>"`.)
+- Draft/update `deployment.md` via `edukitai draft deployment --title "<Course Title>"` recording the revision digest, provider, live URL, verification result, and rollback/update note, then run `edukitai validate deployment`.
+
+### 4. Hand Off to Learner Review
+
+- Return the verified clickable live URL and continue immediately into `commands/design.md` **Mode B** (Step 1) so the learner can test the site and iterate!
 
 ## Done When
 
-- [ ] Explicit learner consent confirmed for the chosen export/hosting destination
-- [ ] `edukitai audit` passed with zero private leaks
-- [ ] Export path or verified public URL recorded in `deployment.md` and shared with the learner
+- [ ] `edukitai audit` passed with 0 errors and zero private data leaks
+- [ ] `site/<course>/` is deployed to a real reachable live/public URL (never `localhost`) using the best available agent/hosting resource
+- [ ] Live URL verified returning HTTP 200 and expected assets
+- [ ] Recorded via `edukitai publish --url ... --revision <DIGEST>` and `deployment.md` validated
+- [ ] Handed off to `commands/design.md` Mode B with the live URL

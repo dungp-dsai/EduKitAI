@@ -1,9 +1,9 @@
 # Deployment — {{title}}
 
 <!--
-  OPTIONAL SHARING / HOSTING RECORD:
-  Local and agent-native previews do NOT require deployment.
-  Fill this document only when the learner explicitly exports or publishes their course site.
+  LIVE WEBSITE DELIVERY RECORD:
+  Track the verified reachable live URL (agent/ChatGPT/Codex hosted preview, Cloud Run,
+  Vercel, Netlify, Cloudflare Pages, tunnel, or optional GitHub Pages). Never localhost.
 -->
 
 ## Approved revision

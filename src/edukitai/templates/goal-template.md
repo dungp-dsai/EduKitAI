@@ -61,12 +61,14 @@
 
 {{fill}}
 
-## Preview and optional sharing preference
+## Live website delivery and privacy scope
 
 <!--
-  Default: preview and iterate locally or via the user's agent/IDE/ChatGPT preview resource.
-  Public hosting (e.g. GitHub Pages or static export) is strictly optional — only if requested.
-  Record scope of any content that may ever be shared publicly (never private learner records).
+  Always deliver a real reachable live/public URL using the best hosting or preview resource
+  available in the learner's agent/platform (e.g., ChatGPT/Codex/IDE hosted preview URL,
+  Cloud Run, Vercel, Netlify, Cloudflare Pages, or an HTTPS tunnel — never unreachable localhost
+  and never forced onto GitHub Pages).
+  Record what static learning content may be shown at that URL (never .edukitai/private/ records).
 -->
 
 {{fill}}

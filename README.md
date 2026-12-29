@@ -19,43 +19,44 @@ Use `edukitai init --here` in an existing project. Initialization adds missing f
 
 ## Inside your AI agent
 
-Start with `$edukitai goal`. The agent clarifies your goals one question at a time with recommended defaults, authors a concrete Website Design Contract, generates file-level tasks, builds a real interactive first lesson, runs an automatic **self-audit & convergence loop** (up to 3 rounds), and opens a live preview using whatever local or agent preview resource you have — **no GitHub Pages required**.
+Start with `$edukitai goal`. The agent clarifies your goals one question at a time with recommended defaults, authors a concrete Website Design Contract, generates file-level tasks, builds a real interactive first lesson, runs an automatic **self-audit & convergence loop** (up to 3 rounds), and delivers a **real, clickable live website URL** using whatever hosting or preview resource your agent/platform has available (ChatGPT/Codex/IDE hosted preview, Cloud Run, Vercel, Netlify, Cloudflare Pages, or an HTTPS tunnel) — **never unreachable `localhost`, and no forced GitHub Pages**.
 
 | Prompt | Result |
 | --- | --- |
 | `$edukitai init` | Capture learner background, language, accessibility, and feedback style |
-| `$edukitai goal Learn calculus for optimization` | Run the full onboarding pipeline from goal to converged live website preview |
+| `$edukitai goal Learn calculus for optimization` | Run the full onboarding pipeline from goal to converged live website URL |
 | `$edukitai clarify` | Resolve high-impact ambiguities one question at a time with recommended option tables |
 | `$edukitai roadmap` | Plan prerequisite-safe milestones, stable lesson IDs, and per-lesson interactive widgets |
 | `$edukitai design An interactive visual textbook` | Author the Website Design Contract or iterate live on the built website across multiple rounds |
 | `$edukitai tasks` | Generate dependency-ordered, file-specific build & iteration tasks (`tasks.md`) |
 | `$edukitai build` | Implement unchecked tasks phase-by-phase and hand off to self-audit |
 | `$edukitai checklist` | Create or update Design Spec Clarity and Website Quality checklists (`checklist.md`) |
-| `$edukitai review` | Run `edukitai audit`, live inspection, 6-dimension grading, and append-only convergence fixes |
-| `$edukitai publish` | Optional: export a clean static bundle (`edukitai export`) or deploy to GitHub Pages |
+| `$edukitai review` | Run `edukitai audit`, local QA inspection, 6-dimension grading, and append-only convergence fixes |
+| `$edukitai publish` | Deliver `site/<course>/` to a reachable live/public URL via your agent or cloud host (no forced GitHub Pages) |
 | `$edukitai learn Derivatives` | Start a guided Socratic lesson grounded in your learning site |
 | `$edukitai practice` | Practice with a 3-tier private hint ladder and recorded attempt evidence |
 | `$edukitai assess` | Take an independent rubric-graded transfer check |
 | `$edukitai progress` | Review completion vs. mastery evidence and one concrete next step |
 
-Ask to revise any part of the website in plain language at any time — even vague critiques like *"this feels boring"* or *"the diagram didn't click"* trigger concrete redesign options, append-only iteration tasks, regression protection for accepted features, and a fresh self-audit before showing you the update.
+Ask to revise any part of the website in plain language at any time — even vague critiques like *"this feels boring"* or *"the diagram didn't click"* trigger concrete redesign options, append-only iteration tasks, regression protection for accepted features, a fresh self-audit, and an automatic update to your live URL.
 
 Local learner records live under `.edukitai/private/` and are ignored by Git. Browser progress in `localStorage` is scoped per course and stays device-local.
 
-## Website self-audit and iteration loop
+## Website self-audit, live URL delivery, and iteration loop
 
-No GitHub Pages setup is required to preview, iterate, approve, or learn. Use your agent's native preview/browser resource or `edukitai preview` locally:
+`edukitai preview` is for agent-only local QA during self-audit. Learner review and approval require a real reachable live URL recorded via `edukitai publish --url` (which rejects `localhost`/`127.0.0.1` and works with any agent preview, Cloud Run, Vercel, Netlify, Cloudflare, or tunnel URL — no GitHub Pages required):
 
 ```sh
 edukitai audit --json
-edukitai preview --port 8000
+edukitai revision
+edukitai publish --url "https://your-live-preview.example.com/" --revision DIGEST --provider agent-preview
 edukitai feedback "Make the derivative graph larger and add a misconception hint for sign errors"
-# After the agent updates design.md, appends tasks, rebuilds, and re-audits:
+# After the agent updates design.md, appends tasks, rebuilds, re-audits, and republishes live:
 edukitai onboarding --json
 edukitai approve DIGEST
 ```
 
-When you later want to share or host your approved site publicly, export a clean static snapshot (`edukitai export`) for any static host or optionally deploy to GitHub Pages (`edukitai publish --pages OWNER/REPO --revision DIGEST`).
+`edukitai export` exports a clean static snapshot of the approved revision for any static host, and `edukitai publish --pages OWNER/REPO --revision DIGEST` remains available as an optional GitHub Pages provider if you specifically want it.
 
 ## Workspace tools
 

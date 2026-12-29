@@ -21,10 +21,10 @@ Inspect every returned error and warning:
 - `no-interactivity` warning → **HIGH** finding (violates Constitution Principle I).
 - `root-relative-path`, `missing-main`, `missing-h1`, `missing-lang`, `unfinished-copy`, `open-tasks` → **MEDIUM** (or **HIGH** if blocking usability).
 
-### Step 2: Live Preview & Behavioral Verification
+### Step 2: Local QA & Behavioral Verification (Agent-Only)
 
-Verify the actual site behavior (never judge solely by reading code when runtime checks are available):
-- Start a temporary local preview (`edukitai preview --port 0`) or open the site in an available headless/browser inspection tool if your environment supports it.
+Verify the actual site behavior before publishing to a live URL (never judge solely by reading code when runtime checks are available):
+- Start a temporary local QA server (`edukitai preview --port 0`) or open the site in an available headless/browser inspection tool for your own verification. **Do NOT share this `localhost` URL with the learner.**
 - Verify:
   1. Page loads with HTTP 200 and zero console/runtime errors; all CSS/JS/media assets resolve.
   2. Every `LJ1` Given/When/Then acceptance scenario in `design.md` actually works end-to-end:
@@ -34,7 +34,7 @@ Verify the actual site behavior (never judge solely by reading code when runtime
   3. Layout & visual craft on desktop (`~1280px`) and mobile (`~375px`): readable typography, strong contrast, clear spacing, zero horizontal overflow, zero clipped/overlapping elements.
   4. Keyboard navigation: Tab order, Enter/Space activation, visible focus outlines, accessible labels.
   5. **Regression Check**: Every item listed under `## Preserved accepted features` in `design.md` still works as agreed.
-- Stop any temporary local QA server after inspecting (unless keeping it running for the learner preview).
+- Stop the temporary local QA server after inspecting.
 
 ### Step 3: Grade Against the 6-Dimension Learning Website Rubric
 
@@ -75,7 +75,7 @@ Output a compact summary table internally/in-session:
 - **If 0 CRITICAL and 0 HIGH findings AND `edukitai audit` passed**:
   - Do **NOT** modify `tasks.md` with an empty header.
   - Report: **Converged (Round R)** with checklist pass count and `edukitai audit` digest.
-  - Hand off immediately to `commands/design.md` **Mode B** to present the verified live preview to the learner!
+  - Hand off immediately to `commands/publish.md` (to publish to a real reachable live URL — never `localhost`) and then `commands/design.md` **Mode B**!
 
 - **If ANY CRITICAL or HIGH finding exists (or `edukitai audit` failed)**:
   - If `Round <= 3`:
@@ -92,6 +92,6 @@ Output a compact summary table internally/in-session:
 ## Done When
 
 - [ ] `edukitai audit` passes with 0 errors and records the audited revision in `reviews.json`
-- [ ] Live behavior, visual craft, mobile/keyboard usability, and preserved features inspected honestly
+- [ ] Local QA behavior, visual craft, mobile/keyboard usability, and preserved features inspected honestly
 - [ ] `checklist.md` updated to reflect verified state
-- [ ] Either converged (0 CRITICAL / 0 HIGH) and handed off to `commands/design.md` Mode B, OR remaining blockers transparently reported after 3 rounds
+- [ ] Either converged (0 CRITICAL / 0 HIGH) and handed off to `commands/publish.md` → `commands/design.md` Mode B, OR remaining blockers transparently reported after 3 rounds

@@ -5,8 +5,9 @@ This command has two modes:
 - **Mode B (Live Preview & Iteration Loop)**: Present the converged website to the learner using their available agent/local preview resource, gather feedback, diagnose vague critiques into concrete upgrades, and loop cleanly until the learner approves.
 
 Check `edukitai onboarding --json` first:
-- If `status == "not_built"` (or `design.md` is still unfilled) → run **Mode A**, then automatically chain `checklist.md` → `tasks.md` → `build.md` → `review.md` → **Mode B**.
-- If `status == "needs_audit"` → run `commands/review.md` first so the learner never reviews an unaudited build, then enter **Mode B**.
+- If `status == "not_built"` (or `design.md` is still unfilled) → run **Mode A**, then automatically chain `checklist.md` → `tasks.md` → `build.md` → `review.md` → `publish.md` → **Mode B**.
+- If `status == "needs_audit"` → run `commands/review.md` then `commands/publish.md` first so the learner never reviews an unaudited build, then enter **Mode B**.
+- If `status == "needs_live_url"` → run `commands/publish.md` to deliver a real reachable live URL first, then enter **Mode B**.
 - If `status` is `"awaiting_feedback"` or `"ready"` (and the learner is reviewing or requesting changes) → run **Mode B**.
 
 ---
@@ -35,27 +36,23 @@ Check `edukitai onboarding --json` first:
    - Run `commands/checklist.md` (Design Spec Clarity section) against `design.md`.
    - Fix any vague, untestable, or missing-state items immediately.
    - Run `edukitai validate design`.
-4. Proceed directly to `commands/tasks.md` → `commands/build.md` → `commands/review.md`.
+4. Proceed directly to `commands/tasks.md` → `commands/build.md` → `commands/review.md` → `commands/publish.md`.
 
 ---
 
-## Mode B: Live Preview & Multi-Round Learner Iteration Loop
+## Mode B: Live Website Review & Multi-Round Learner Iteration Loop
 
-Never rush the learner out of this loop. Great learning websites are shaped through real feedback cycles!
+Never rush the learner out of this loop. Great learning websites are shaped through real feedback cycles on a real live site!
 
-### Step 1: Present the Converged Site via Agent-Native Preview
+### Step 1: Present the Verified Live URL
 
-1. Verify `edukitai onboarding --json` shows `audited: true` for the current revision. If not, run `commands/review.md` first.
-2. Make the site immediately viewable using the best preview resource available in the user's environment (do **NOT** require GitHub Pages):
-   - Start or point to local preview (`edukitai preview --port <PORT>`) if the user/agent has a local browser or preview pane, OR
-   - Surface the site via the agent/IDE/ChatGPT preview/webview/artifact resource, OR
-   - Share the live URL if the learner previously chose to publish (`edukitai publish`).
-3. Give the learner a crisp **Review Brief**:
+1. Verify `edukitai onboarding --json` shows both `audited: true` and a live reachable `url` for the current revision. If `audited` is false, run `commands/review.md`; if `url` is missing or stale, run `commands/publish.md` (never share `localhost` or raw files!).
+2. Give the learner the **clickable live URL** plus a crisp **Review Brief**:
    - **What's Ready** (2–3 bullets mapping directly to their agreed learning flow and Lesson 1 interactive explorer).
    - **60-Second Guided Walkthrough** (3 exact actions to try: e.g., *"1. Drag the X slider to see Y change, 2. Step through the worked example, 3. Deliberately enter a wrong answer in the practice box to test the hint ladder"*).
    - **Ask for Targeted Feedback**:
-     > *How does this feel to learn with? Tell me anything you want to improve — visuals, layout, explanation clarity, interactivity, difficulty, or pacing — or let me know if you're happy with it and ready to start learning!*
-4. **Wait for the learner.** Never infer approval from silence.
+     > *Open `<LIVE_URL>` — how does this feel to learn with? Tell me anything you want to improve (visuals, layout, explanation clarity, interactivity, difficulty, or pacing), or let me know if you're happy with it and ready to start learning!*
+3. **Wait for the learner.** Never infer approval from silence.
 
 ### Step 2: Diagnose & Translate Learner Feedback
 
@@ -78,7 +75,7 @@ When the learner replies with feedback (instead of explicit approval):
 
      - Wait for their choice (or proceed with their custom preference).
 
-### Step 3: Update Contract → Append Delta Tasks → Rebuild → Self-Converge
+### Step 3: Update Contract → Append Delta Tasks → Rebuild → Converge → Republish Live
 
 1. **Protect Accepted Work**: Before editing, review `## Preserved accepted features` in `design.md` and add anything the learner praised in this round. Never regress preserved features.
 2. **Update `design.md`**:
@@ -86,22 +83,23 @@ When the learner replies with feedback (instead of explicit approval):
    - Append a new entry under `## Iteration and feedback log` (`### Iteration N — Revision <digest>`) capturing feedback, chosen changes, and preserved elements.
 3. **Append Delta Tasks to `tasks.md`** (APPEND-ONLY — never delete or renumber prior tasks):
    - Add `## Phase N: Iteration K — <short focus>` at the bottom of `tasks.md` with sequential `T###` tasks referencing exact files and `design.md` sections, plus a regression-check task for preserved features.
-4. **Rebuild & Run Convergence Self-Audit**:
+4. **Rebuild, Self-Converge, and Republish to Live URL**:
    - Execute the new phase via `commands/build.md` (marking each new task `[x]`).
-   - Run `commands/review.md` (`edukitai audit` + live inspection + regression check + convergence loop up to 3 rounds).
+   - Run `commands/review.md` (`edukitai audit` + local QA inspection + regression check + convergence loop up to 3 rounds).
+   - Run `commands/publish.md` to update the **same live URL** and record the new revision via `edukitai publish --url <LIVE_URL> --revision <NEW_DIGEST>`.
 5. **Present Before/After Diff & Loop Back to Step 1**:
-   - Show a compact **What Changed (Iteration K)** summary: what was upgraded, what accepted features were preserved, and what to try in the updated preview.
+   - Share the updated live URL + a compact **What Changed (Iteration K)** summary: what was upgraded, what accepted features were preserved, and what to try next.
    - Repeat Mode B as many rounds as needed — even after a previous approval if the learner wants to refine the site later!
 
 ### Step 4: Explicit Approval & Smooth Transition to Learning
 
-Only when the learner explicitly confirms satisfaction with the **current** previewed version:
+Only when the learner explicitly confirms satisfaction with the **current live** version:
 1. Get the exact digest with `edukitai revision` and run `edukitai approve <DIGEST>`.
 2. Update the latest entry in `design.md`'s Iteration Log to `Status: approved` and record any newly loved features in `## Preserved accepted features`.
-3. Present the concrete next step: `$edukitai learn <first-lesson-id>` (or start Lesson 1 immediately if they asked), and mention that they can refine the site anytime with `$edukitai design` or optionally share/deploy it anytime with `$edukitai publish`.
+3. Share the live URL and the concrete next step: `$edukitai learn <first-lesson-id>` (or start Lesson 1 immediately if they asked), noting they can refine the site anytime with `$edukitai design`.
 
 ## Done When
 
 - [ ] Mode A: `design.md` validated with concrete Learner Journeys, Visual System, Interactive Mechanics, and Measurable Criteria
-- [ ] Mode B: Learner reviewed a converged live preview; every feedback round logged via `edukitai feedback`, updated in `design.md`, tracked as append-only tasks, rebuilt, and re-audited via `review.md`
-- [ ] On explicit approval: `edukitai approve <DIGEST>` succeeded and learner has a clear next action
+- [ ] Mode B: Learner reviewed a verified reachable live URL (never `localhost`); every feedback round logged via `edukitai feedback`, updated in `design.md`, tracked as append-only tasks, rebuilt, re-audited via `review.md`, and republished via `publish.md`
+- [ ] On explicit approval: `edukitai approve <DIGEST>` succeeded and learner has the live URL plus a clear next action
